@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Loopstation — 스마트폰, 태블릿, PC에서 모두 쓸 수 있는 브라우저 루프스테이션. 마이크 녹음과 내장 신스 사운드로 루프를 쌓아보세요.">
+<meta name="theme-color" content="#0b0b12">
+<title>Loopstation — 루프스테이션</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">♪</div>
+    <div>
+      <h1>Loopstation <span class="brand-sub">루프스테이션</span></h1>
+      <p class="tagline">쌓고, 겹치고, 반복하라 — Build your loop, layer by layer.</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="helpBtn" class="btn btn-ghost" type="button" aria-haspopup="dialog">사용법</button>
+    <button id="saveBtn" class="btn btn-ghost" type="button">세션 저장</button>
+  </div>
+</header>
+
+<main>
+  <!-- Transport -->
+  <section class="transport" aria-label="트랜스포트">
+    <div class="transport-main">
+      <button id="masterPlayBtn" class="btn btn-play" type="button" aria-label="전체 재생 또는 정지" aria-pressed="false">
+        <span class="play-icon" aria-hidden="true">▶</span>
+        <span id="masterPlayLabel">재생</span>
+      </button>
+      <div class="bpm-block">
+        <label for="bpmSlider">BPM <span id="bpmValue">120</span></label>
+        <div class="bpm-row">
+          <input id="bpmSlider" type="range" min="60" max="180" step="1" value="120" aria-label="템포 BPM 60에서 180">
+          <button id="tapBtn" class="btn btn-ghost" type="button" aria-label="탭 템포 — 네 번 눌러 템포 맞추기">TAP</button>
+        </div>
+      </div>
+      <div class="metro-block">
+        <button id="metroBtn" class="btn btn-ghost" type="button" aria-pressed="false" aria-label="메트로놈 켜기 또는 끄기">메트로놈</button>
+        <div class="beat-dots" id="beatDots" aria-label="박자 표시" role="status">
+          <span class="beat-dot" data-beat="0" aria-hidden="true"></span>
+          <span class="beat-dot" data-beat="1" aria-hidden="true"></span>
+          <span class="beat-dot" data-beat="2" aria-hidden="true"></span>
+          <span class="beat-dot" data-beat="3" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="transport-progress" aria-label="마디 진행">
+      <div class="progress-track"><div id="transportProgress" class="progress-fill"></div></div>
+      <p id="barBeatLabel" class="bar-beat">마디 1 · 박 1</p>
+    </div>
+
+    <div class="transport-secondary">
+      <label class="master-vol">마스터 볼륨
+        <input id="masterVol" type="range" min="0" max="100" step="1" value="80" aria-label="마스터 볼륨">
+      </label>
+      <button id="clearAllBtn" class="btn btn-danger" type="button">전체 지우기</button>
+      <button id="exportBtn" class="btn btn-primary" type="button">믹스 WAV로 내보내기</button>
+    </div>
+    <p id="exportStatus" class="hint" role="status"></p>
+  </section>
+
+  <!-- Tracks -->
+  <section aria-label="트랙">
+    <div class="section-head">
+      <h2>트랙 <span class="count">8 Tracks</span></h2>
+      <p class="hint">패드를 눌러 트랙을 켜고 끄세요. 소스가 <strong>마이크</strong>인 트랙은 패드를 누르면 녹음이 시작됩니다.</p>
+    </div>
+    <div id="tracks" class="tracks"></div>
+  </section>
+
+  <p class="note">💡 마이크 녹음은 저장되지 않습니다. 세션을 저장해도 마이크 오디오는 다시 녹음해야 해요. 내장 사운드 설정은 브라우저에 저장됩니다. 마이크는 HTTPS 또는 localhost에서만 동작합니다.</p>
+</main>
+
+<footer class="app-footer">
+  <p>Loopstation — 원본 구현입니다. Inspired by Loopa (IamMrandrew/loopa) · <a href="https://github.com/IamMrandrew/loopa">github.com/IamMrandrew/loopa</a></p>
+  <p>단축키: <kbd>Space</kbd> 재생/정지 · <kbd>1</kbd>–<kbd>8</kbd> 트랙 토글 · <kbd>M</kbd> 메트로놈</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">사용법</h2>
+  <ol>
+    <li><strong>재생</strong>을 누르면 트랜스포트가 시작됩니다. 먼저 BPM을 정하세요.</li>
+    <li>각 트랙의 큰 <strong>패드</strong>를 눌러 사운드를 켜고 끄세요. <strong>소스</strong>에서 Kick / Snare / Hat / Bass / Keys / Shaker / 마이크를 고를 수 있어요.</li>
+    <li><strong>마이크</strong> 트랙은 패드를 누르면 선택한 마디 수(1 / 2 / 4)만큼 녹음한 뒤 자동으로 반복 재생됩니다.</li>
+    <li>볼륨 · 팬 · 필터 · 리버브 슬라이더로 각 트랙의 소리를 다듬으세요.</li>
+    <li><strong>믹스 WAV로 내보내기</strong>를 누르면 지금 켜진 트랙들을 4마디 분량으로 렌더링해 <code>loopstation-mix.wav</code>로 저장합니다.</li>
+    <li>설정은 <strong>세션 저장</strong>으로 브라우저에 저장됩니다. 마이크 녹음은 저장되지 않아요.</li>
+  </ol>
+  <h3>단축키</h3>
+  <p><kbd>Space</kbd> 재생 / 정지 &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>8</kbd> 트랙 켜기 / 끄기 &nbsp;·&nbsp; <kbd>M</kbd> 메트로놈</p>
+  <button id="helpCloseBtn" class="btn btn-primary" type="button">닫기</button>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
